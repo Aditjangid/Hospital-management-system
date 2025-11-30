@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Patient History{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-file-medical"></i> Patient Treatment History</h2>
+        <p><strong>Patient:</strong> {{ patient.full_name }}</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        {% for apt in appointments %}
+        <div class="card shadow mb-3">
+            <div class="card-header bg-info text-white">
+                <strong>{{ format_date(apt.appointment_date) }}</strong> at {{ format_time(apt.appointment_time) }}
+            </div>
+            <div class="card-body">
+                {% if apt.treatment %}
+                <p><strong>Diagnosis:</strong> {{ apt.treatment.diagnosis }}</p>
+                {% if apt.treatment.prescription %}
+                <p><strong>Prescription:</strong> {{ apt.treatment.prescription }}</p>
+                {% endif %}
+                {% if apt.treatment.notes %}
+                <p><strong>Notes:</strong> {{ apt.treatment.notes }}</p>
+                {% endif %}
+                {% else %}
+                <p class="text-muted">No treatment record available</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<a href="{{ url_for('doctor.appointments') }}" class="btn btn-secondary">
+    <i class="bi bi-arrow-left"></i> Back to Appointments
+</a>
+{% endblock %}

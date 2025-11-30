@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}{% if doctor %}Edit{% else %}Add{% endif %} Doctor{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-person-badge"></i> {% if doctor %}Edit{% else %}Add New{% endif %} Doctor</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-10 col-lg-8">
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="POST">
+                    <h5 class="mb-3">Account Information</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">Username *</label>
+                            <input type="text" class="form-control" id="username" name="username"
+                                value="{{ doctor.username if doctor else '' }}" {% if doctor %}readonly{% endif %}
+                                required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                value="{{ doctor.email if doctor else '' }}" required>
+                        </div>
+                    </div>
+
+                    {% if not doctor %}
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password *</label>
+                        <input type="password" class="form-control" id="password" name="password" required
+                            minlength="6">
+                    </div>
+                    {% endif %}
+
+                    <hr>
+                    <h5 class="mb-3">Personal Information</h5>
+
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label">Full Name *</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name"
+                            value="{{ doctor.full_name if doctor else '' }}" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone</label>
+                            <input type="tel" class="form-control" id="phone" name="phone"
+                                value="{{ doctor.phone if doctor else '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="gender" class="form-label">Gender</label>
+                            <select class="form-select" id="gender" name="gender">
+                                <option value="">Select Gender</option>
+                                <option value="Male" {% if doctor and doctor.gender=='Male' %}selected{% endif %}>Male
+                                </option>
+                                <option value="Female" {% if doctor and doctor.gender=='Female' %}selected{% endif %}>
+                                    Female</option>
+                                <option value="Other" {% if doctor and doctor.gender=='Other' %}selected{% endif %}>
+                                    Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="date_of_birth" class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" id="date_of_birth" name="date_of_birth"
+                                value="{{ format_date(doctor.date_of_birth) if doctor and doctor.date_of_birth else '' }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address"
+                            rows="2">{{ doctor.address if doctor else '' }}</textarea>
+                    </div>
+
+                    <hr>
+                    <h5 class="mb-3">Professional Information</h5>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="department_id" class="form-label">Department/Specialization *</label>
+                            <select class="form-select" id="department_id" name="department_id" required>
+                                <option value="">Select Department</option>
+                                {% for dept in departments %}
+                                <option value="{{ dept.id }}" {% if doctor and doctor.doctor_profile and
+                                    doctor.doctor_profile.department_id==dept.id %}selected{% endif %}>
+                                    {{ dept.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="qualification" class="form-label">Qualification *</label>
+                            <input type="text" class="form-control" id="qualification" name="qualification"
+                                value="{{ doctor.doctor_profile.qualification if doctor and doctor.doctor_profile else '' }}"
+                                placeholder="e.g., MD, Cardiology" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="experience_years" class="form-label">Experience (Years)</label>
+                            <input type="number" class="form-control" id="experience_years" name="experience_years"
+                                value="{{ doctor.doctor_profile.experience_years if doctor and doctor.doctor_profile else 0 }}"
+                                min="0">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="consultation_fee" class="form-label">Consultation Fee</label>
+                            <input type="number" class="form-control" id="consultation_fee" name="consultation_fee"
+                                value="{{ doctor.doctor_profile.consultation_fee if doctor and doctor.doctor_profile else 0 }}"
+                                min="0" step="0.01">
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> {% if doctor %}Update{% else %}Add{% endif %} Doctor
+                        </button>
+                        <a href="{{ url_for('admin.doctors') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}All Appointments{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2><i class="bi bi-calendar-check"></i> All Appointments</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <div class="btn-group">
+            <a href="{{ url_for('admin.appointments') }}"
+                class="btn btn-outline-primary {% if not status_filter %}active{% endif %}">All</a>
+            <a href="{{ url_for('admin.appointments', status='Booked') }}"
+                class="btn btn-outline-warning {% if status_filter == 'Booked' %}active{% endif %}">Booked</a>
+            <a href="{{ url_for('admin.appointments', status='Completed') }}"
+                class="btn btn-outline-success {% if status_filter == 'Completed' %}active{% endif %}">Completed</a>
+            <a href="{{ url_for('admin.appointments', status='Cancelled') }}"
+                class="btn btn-outline-secondary {% if status_filter == 'Cancelled' %}active{% endif %}">Cancelled</a>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        {% if appointments %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Doctor</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for apt in appointments %}
+                    <tr>
+                        <td>{{ apt.id }}</td>
+                        <td>{{ apt.patient.full_name }}</td>
+                        <td>{{ apt.doctor.full_name }}</td>
+                        <td>{{ format_date(apt.appointment_date) }}</td>
+                        <td>{{ format_time(apt.appointment_time) }}</td>
+                        <td>
+                            {% if apt.status == 'Booked' %}
+                            <span class="badge bg-warning">{{ apt.status }}</span>
+                            {% elif apt.status == 'Completed' %}
+                            <span class="badge bg-success">{{ apt.status }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ apt.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ apt.reason or 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-center text-muted">No appointments found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

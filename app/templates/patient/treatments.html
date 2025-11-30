@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Treatment History{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-file-medical"></i> My Treatment History</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        {% if appointments %}
+        {% for apt in appointments %}
+        <div class="card shadow mb-3">
+            <div class="card-header bg-success text-white">
+                <div class="row">
+                    <div class="col-md-6">
+                        <strong>{{ format_date(apt.appointment_date) }}</strong> at {{ format_time(apt.appointment_time)
+                        }}
+                    </div>
+                    <div class="col-md-6 text-end">
+                        Dr. {{ apt.doctor.full_name }}
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <p><strong>Diagnosis:</strong> {{ apt.treatment.diagnosis }}</p>
+                {% if apt.treatment.prescription %}
+                <hr>
+                <p><strong>Prescription:</strong></p>
+                <p>{{ apt.treatment.prescription }}</p>
+                {% endif %}
+                {% if apt.treatment.notes %}
+                <hr>
+                <p><strong>Doctor's Notes:</strong></p>
+                <p>{{ apt.treatment.notes }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="card shadow">
+            <div class="card-body text-center">
+                <p class="text-muted">No treatment records found.</p>
+                <a href="{{ url_for('patient.book_appointment') }}" class="btn btn-primary">
+                    <i class="bi bi-calendar-plus"></i> Book an Appointment
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

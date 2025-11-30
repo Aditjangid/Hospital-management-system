@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-speedometer2"></i> Patient Dashboard</h2>
+        <p class="text-muted">Welcome, {{ current_user.full_name }}</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card shadow mb-3">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-hospital"></i> Departments</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    {% for dept in departments %}
+                    <div class="col-md-4">
+                        <a href="{{ url_for('patient.doctors', department_id=dept.id) }}"
+                            class="btn btn-outline-primary w-100">
+                            {{ dept.name }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-person-badge"></i> Available Doctors</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for doctor in available_doctors %}
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6>{{ doctor.full_name }}</h6>
+                                <p class="text-muted mb-2">
+                                    {% if doctor.doctor_profile %}
+                                    {{ doctor.doctor_profile.department.name }}
+                                    {% endif %}
+                                </p>
+                                <a href="{{ url_for('patient.book_appointment', doctor_id=doctor.id) }}"
+                                    class="btn btn-sm btn-primary">
+                                    <i class="bi bi-calendar-plus"></i> Book Appointment
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0"><i class="bi bi-calendar-check"></i> Upcoming Appointments</h5>
+            </div>
+            <div class="card-body">
+                {% if upcoming_appointments %}
+                {% for apt in upcoming_appointments %}
+                <div class="card mb-2">
+                    <div class="card-body p-2">
+                        <small>
+                            <strong>{{ apt.doctor.full_name }}</strong><br>
+                            {{ format_date(apt.appointment_date) }} at {{ format_time(apt.appointment_time) }}<br>
+                            <span class="badge bg-{{ 'warning' if apt.status == 'Booked' else 'success' }}">{{
+                                apt.status }}</span>
+                        </small>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">No upcoming appointments</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

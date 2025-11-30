@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Find Doctors{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-search"></i> Find Doctors</h2>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-8">
+        <form method="GET">
+            <div class="row g-2">
+                <div class="col-md-5">
+                    <select class="form-select" name="department_id">
+                        <option value="">All Specializations</option>
+                        {% for dept in departments %}
+                        <option value="{{ dept.id }}" {% if selected_department==dept.id %}selected{% endif %}>
+                            {{ dept.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <input type="text" class="form-control" name="search" placeholder="Search by name"
+                        value="{{ search_query }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-search"></i> Search</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3">
+    {% for doctor in doctors %}
+    <div class="col-md-6">
+        <div class="card shadow">
+            <div class="card-body">
+                <h5>{{ doctor.full_name }}</h5>
+                {% if doctor.doctor_profile %}
+                <p class="text-muted mb-1">
+                    <i class="bi bi-hospital"></i> {{ doctor.doctor_profile.department.name }}
+                </p>
+                <p class="text-muted mb-1">
+                    <i class="bi bi-award"></i> {{ doctor.doctor_profile.qualification }}
+                </p>
+                <p class="text-muted mb-2">
+                    <i class="bi bi-briefcase"></i> {{ doctor.doctor_profile.experience_years }} years experience
+                </p>
+                <p class="mb-3">
+                    <strong>Fee:</strong> ₹{{ doctor.doctor_profile.consultation_fee }}
+                </p>
+                {% endif %}
+                <a href="{{ url_for('patient.book_appointment', doctor_id=doctor.id) }}" class="btn btn-primary">
+                    <i class="bi bi-calendar-plus"></i> Book Appointment
+                </a>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-center text-muted">No doctors found.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
